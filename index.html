@@ -129,7 +129,6 @@
           <button type="button" role="tab" data-tab="tBuild">Build &amp; plan</button>
           <button type="button" role="tab" data-tab="tMastery">Atom mastery</button>
           <button type="button" role="tab" data-tab="tSpark">Spark luck</button>
-          <button type="button" role="tab" data-tab="tSing">Singularity</button>
         </div>
         <div class="tab" id="tBonus">
           <h2>Your bonuses</h2>
@@ -141,12 +140,9 @@
           <div><label for="rank">Rank</label><input id="rank" type="number" min="0" step="1"><div class="hint small">from 500: ×(1 + 0.01 per 100 ranks)</div><div class="give" id="rankGive"></div></div>
           <div><label for="tier">Tier</label><input id="tier" type="number" min="0" step="1"><div class="hint small">from 200: ×(1 + 0.01 per 50 tiers)</div><div class="give" id="tierGive"></div></div>
           <div><label for="pent">Pent</label><input id="pent" type="number" min="0" step="1"><div class="hint small">from 10: ×(1 + 0.01 × Pent)</div><div class="give" id="pentGive"></div></div>
-          <div class="hide"><label class="check"><input id="sPentM" type="checkbox"> Rank milestone 11</label><div class="hint small">removes the 1.6e256 penalty (&divide;1.4)</div></div>
-          <div class="hide"><label class="check"><input id="sRankM" type="checkbox" checked> Rank milestones 5 and 8</label><div class="hint small">tree nodes 3.1 / 3.2 and 6.2 scale with Rank</div></div>
         </div>
-        <div id="rankMsOut" class="hint small" style="margin-top:8px"></div>
         <div id="ladder" style="margin-top:12px"></div>
-        <p class="note">Rank, Tier and Pent boost Epsilon tree efficiency. Rank milestones come from Rank (game code): 5 at Rank 11 and 8 at Rank 17 make Singularity tree nodes scale with Rank; 11 at Rank 30 removes the 1.6e256 Singularity penalty. Tier and Pent fill in from Rank (requirements from the game code: Tier n &rarr; n+1 needs Rank 10 + 3n, Tetr needs Tier 6 + 2n, Pent needs Tetr 5 + &lfloor;n &times; (1.5 + 0.1n)&rfloor;; Refine 152, 183 and 160 lower them).</p>
+        <p class="note">Rank, Tier and Pent boost Epsilon tree efficiency. Tier and Pent fill in from Rank (requirements from the game code: Tier n &rarr; n+1 needs Rank 10 + 3n, Tetr needs Tier 6 + 2n, Pent needs Tetr 5 + &lfloor;n &times; (1.5 + 0.1n)&rfloor;; Refine 152, 183 and 160 lower them).</p>
       </div>
       <div class="sec">
         <h3>Refine Tree</h3>
@@ -154,46 +150,13 @@
           <div><label for="refineMax">Highest Refine Tree node bought</label><input id="refineMax" type="number" min="0" step="1"><div class="hint small">every node up to this number counts as bought</div></div>
           <div class="hide"><label class="check"><input id="refine197" type="checkbox"> Refine Tree Node 197</label><div class="hint small">A14 only: ×1.25</div></div>
           <div class="hide"><label class="check"><input id="refine198" type="checkbox"> Refine Tree Node 198</label><div class="hint small">A16 only: ×1.25</div></div>
-          <div class="hide"><label class="check"><input id="sR126" type="checkbox"> Refine Tree Node 126</label><div class="hint small">removes the 1e50 penalty (&divide;1.2)</div></div>
-          <div class="hide"><label class="check"><input id="sR127" type="checkbox"> Refine Tree Node 127</label><div class="hint small">removes the 1.4e154 penalty (&divide;1.18)</div></div>
-          <div class="hide"><label for="sR128">Refine Tree Node 128 level</label><input id="sR128" type="number" min="0" max="10" step="1" placeholder="0"><div class="hint small">1e10: &divide;2 / (1 + level/10), gone at 10 (max)</div></div>
-          <div class="hide"><label class="check"><input id="sR156" type="checkbox"> Refine Tree Node 156</label><div class="hint small">1e5000: &divide;2 &rarr; &divide;1.91</div></div>
-          <div class="hide"><label class="check"><input id="sR157" type="checkbox"> Refine Tree Node 157</label><div class="hint small">1e10000: &divide;50 &rarr; &divide;41.8</div></div>
           <div class="hide"><label class="check"><input id="refine151" type="checkbox"> Refine Tree Node 152</label><div class="hint small">−1 to every requirement</div></div>
           <div class="hide"><label class="check"><input id="refine182" type="checkbox"> Refine Tree Node 183</label><div class="hint small">−1 to every requirement</div></div>
           <div class="hide"><label class="check"><input id="refine159" type="checkbox"> Refine Tree Node 160</label><div class="hint small">Tier requirement ÷ its effect value</div></div>
           <div class="hide" id="r159Box"><label for="r159">Node 160 effect value (÷)</label><input id="r159" type="number" min="1" step="any" value="1.2"><div class="hint small">1.2 fits Rank 503 → Tier 199</div></div>
         </div>
         <div id="refOut" class="hint small" style="margin-top:8px"></div>
-        <p class="note">Effects from the game code. Node 128 is taken as maxed (level 10) once bought.</p>
-      </div>
-      <div class="sec">
-        <h3>Singularity tree</h3>
-        <div class="split2">
-          <div><div class="colhead">Ascension</div><div class="fill">
-          <div><label for="sT2">Node 3.1</label><input id="sT2" type="number" min="0" step="1"><div class="hint small">1.8e308: &divide;(1 + 7 / effect)</div></div>
-          <div><label for="sT3">Node 3.2</label><input id="sT3" type="number" min="0" step="1"><div class="hint small">1e500: &divide;(1 + 19 / effect)</div></div>
-          <div><label for="sT9">Node 6.2</label><input id="sT9" type="number" min="0" step="1"><div class="hint small">1e1000: &divide;(1 + 29 / effect)</div></div>
-          <div><label for="sT12">Node 8</label><input id="sT12" type="number" min="0" step="1"><div class="hint small">multiplies every other node's effect</div></div>
-          </div></div>
-          <div><div class="colhead">Level</div><div class="fill">
-          <div><label for="sT2L">Node 3.1</label><input id="sT2L" type="number" min="0" max="10" step="1" placeholder="0"><div class="hint small">from Tree Stats; 10 = maxed</div></div>
-          <div><label for="sT3L">Node 3.2</label><input id="sT3L" type="number" min="0" max="10" step="1" placeholder="0"><div class="hint small">from Tree Stats; 10 = maxed</div></div>
-          <div><label for="sT9L">Node 6.2</label><input id="sT9L" type="number" min="0" max="10" step="1" placeholder="0"><div class="hint small">from Tree Stats; 10 = maxed</div></div>
-          <div><label for="sT12L">Node 8</label><input id="sT12L" type="number" min="0" max="10" step="1" placeholder="0"><div class="hint small">from Tree Stats; 10 = maxed</div></div>
-          </div></div>
-        </div>
-        <div id="sTreeOut" class="hint small" style="margin-top:8px"></div>
-        <p class="note">Ascension and level as in Tree Stats. Nodes 3.1, 3.2 and 6.2 cut Singularity penalties; node 8 multiplies the others.</p>
-      </div>
-      <div class="sec">
-        <h3>Relic #69 Outdated "Nice" Gadget</h3>
-        <div class="fill">
-          <div><label for="sGold">Gold (exponent)</label><input id="sGold" type="text" inputmode="decimal"><div class="hint small">e1.01e25 gold = 1.01e25 (pasting e1.01e25 works too). Empty = no relic</div></div>
-          <div><label for="sRelK">Relic boosts (&times;)</label><input id="sRelK" type="number" min="0" step="any" value="1.383"><div class="hint small">other bonuses on relic levels. From a card: (effect &minus; 1) / (0.005 &times; level &times; sacrifice bonus); 1.383 fits ^61.25 at level 1966</div></div>
-        </div>
-        <div id="sRelOut" class="hint small" style="margin-top:8px"></div>
-        <p class="note">Raises atoms gain to its power (Singularity tab). Relic level and sacrifice are automatic, so both are the highest level your gold buys. From the game code: level n &rarr; n+1 costs gold e(1.4e15 + 1e13 &times; n) with soft caps; effect = 1 + 0.005 &times; level &times; relic boosts &times; (1 + (level &minus; 250) / 500).</p>
+        <p class="note">Effects from the game code.</p>
       </div>
       </div>
         </div>
@@ -308,37 +271,9 @@
       </div>
       <div id="rateOut" class="note" style="margin-top:8px"></div>
         </div>
-        <div class="tab" id="tSing">
-          <h2>Atoms to Singularity</h2>
-          <p class="note">Atoms are entered as exponents (log10), so 1e150 atoms is 150. Every second atoms are multiplied by the atoms gain, so on a log scale the exponent grows by log10(gain) &times; speed per second. Past each atom threshold a penalty raises the gain to the power 1 / divisor, which divides that growth.</p>
-          <div class="grid">
-            <div><label for="sMode">Calculate</label><select id="sMode"><option value="now">from my current atoms to the target</option><option value="zero">one run from 0 atoms to the target</option><option value="sings">from my singularities to a target count</option></select></div>
-            <div><label for="sSings">Singularities now</label><input id="sSings" type="number" min="0" step="1"><div class="hint small">the number next to the eye, e.g. 158</div></div>
-            <div><label for="sSingsTo">Target singularities</label><input id="sSingsTo" type="number" min="0" step="1"><div class="hint small">only for the singularities mode</div></div>
-            <div><label for="sAtoms">Current atoms (exponent)</label><input id="sAtoms" type="number" min="0" step="any"><div class="hint small">e582,472 atoms = 582472</div></div>
-            <div><label for="sTarget">Singularity target (exponent)</label><input id="sTarget" type="number" min="0" step="any"><div class="hint small">empty = worked out from your singularities (e1,056,878 at 158)</div></div>
-            <div><label for="sMult">Sing mult (&times;)</label><input id="sMult" type="text" inputmode="decimal"><div class="hint small">accepts 3.28e75 style. Atoms gain = Sing mult^1.02, raised to 1 + 0.005 &times; singularities</div></div>
-            <div><label for="sSpeed">Local Speed base (&times;)</label><input id="sSpeed" type="number" min="0" step="any"><div class="hint small">the first number in "Local Speed x559 (466 x 1.20)"</div></div>
-            <div><label for="sShop">Shop multiplier (&times;)</label><input id="sShop" type="number" min="0" step="any" value="1"><div class="hint small">the second number in "(466 x 1.20)"</div></div>
-            <div><label for="sFlux">Time Flux (&times;)</label><input id="sFlux" type="number" min="1" max="60" step="any" value="1"><div class="hint small">game speed from Time Flux, 1 to 60; 1 = off</div></div>
-          </div>
-          <h3 style="margin-top:18px">Penalty reductions</h3>
-          <p class="note">Refine nodes, Pent milestone 11, the Singularity tree and relic #69 (gold) are set in the Bonuses tab.</p>
-          <div class="grid">
-            <div><label for="sBlue">Blue spark effect</label><input id="sBlue" type="number" min="0" step="any"><div class="hint small">1e10000: divisor becomes 1 + (d &minus; 1) / Blue</div></div>
-            <div><label for="sA2">A2 effect (Epsilon tree)</label><input id="sA2" type="number" min="0" step="any"><div class="hint small">1e25000: &divide;(1 + 9 / A2); empty = from My tree</div></div>
-            <div><label for="sA2p">Planned A2 effect (what-if)</label><input id="sA2p" type="number" min="1" step="any"><div class="hint small">compare against the A2 above; max about 3.26</div></div>
-            <div><label for="sBluep">Planned Blue spark effect (what-if)</label><input id="sBluep" type="number" min="1" step="any"><div class="hint small">compare against the Blue spark above</div></div>
-          </div>
-          <button id="sGo">Calculate time to target</button>
-        </div>
       </div>
     </div>
     <div class="col">
-    <div class="card hide" id="sCard">
-      <h2>Singularity result</h2>
-      <div id="sOut"></div>
-    </div>
     <div class="card hide" id="mCard">
       <h2 id="mTitle">Atom mastery result</h2>
       <div id="mOut"></div>
@@ -782,21 +717,12 @@ function buildTree() {
 // What kind of value each box wants, shown under the box.
 const VTYPE = {
   rank: 'Whole number, e.g. 503', tier: 'Whole number, e.g. 199', pent: 'Whole number, e.g. 25',
-  refineMax: 'Whole number: a node number, e.g. 198', sR128: 'Whole number 0 to 10: the node level',
-  sT2: 'Whole number, e.g. 1000', sT3: 'Whole number, e.g. 1000', sT9: 'Whole number, e.g. 1000', sT12: 'Whole number, e.g. 1000',
-  sT2L: 'Whole number 0 to 10', sT3L: 'Whole number 0 to 10', sT9L: 'Whole number 0 to 10', sT12L: 'Whole number 0 to 10',
+  refineMax: 'Whole number: a node number, e.g. 198',
   r159: 'Decimal, e.g. 1.2',
   inHand: 'Whole number of ETP, e.g. 150', etp: 'Whole number of ETP, e.g. 3000', maxlvl: 'Whole number, e.g. 1000',
   step: 'Whole number of ETP, e.g. 100', round: 'Whole number, e.g. 10',
   mTarget: 'Multiplier as a decimal: 20 means \u00d720', luck: 'Decimal, as shown in game, e.g. 10.537',
   luckTarget: 'Decimal, e.g. 15', rateTarget: 'Percent 0 to 100: 5 means 5%',
-  sSings: 'Whole number, e.g. 158', sSingsTo: 'Whole number, e.g. 165',
-  sAtoms: 'Exponent only: e582,472 atoms \u2192 582472', sTarget: 'Exponent only, e.g. 1056878 (optional)',
-  sMult: 'Full number in e-notation, e.g. 3.28e75', sSpeed: 'Multiplier as a decimal, e.g. 466',
-  sShop: 'Multiplier as a decimal, e.g. 1.2', sFlux: 'Number from 1 to 60, e.g. 60',
-  sGold: 'Exponent only: e1.01e25 gold \u2192 1.01e25', sRelK: 'Multiplier as a decimal, e.g. 1.383',
-  sBlue: 'Decimal effect, e.g. 10.356', sA2: 'Decimal effect, e.g. 3.032 (optional)',
-  sA2p: 'Decimal effect, e.g. 3.2 (optional)', sBluep: 'Decimal effect, e.g. 12 (optional)',
 };
 for (const [id, text] of Object.entries(VTYPE)) {
   const el = document.getElementById(id);
@@ -915,7 +841,7 @@ document.getElementById('plan').addEventListener('click', () => {
 });
 
 // Show a result card and bring it into view.
-const RESULT_GROUPS = { mCard: ['mCard'], planCard: ['planCard'], best: ['result', 'cpCard'], sparkCard: ['sparkCard'], sCard: ['sCard'] };
+const RESULT_GROUPS = { mCard: ['mCard'], planCard: ['planCard'], best: ['result', 'cpCard'], sparkCard: ['sparkCard'] };
 function reveal(group) {
   for (const [g, ids] of Object.entries(RESULT_GROUPS))
     ids.forEach(id => document.getElementById(id).classList.toggle('hide', g !== group));
@@ -1039,22 +965,18 @@ function showLadder(fill) {
 });
 
 // ---------- highest Refine node bought → tick every node up to it (in-game numbers) ----------
-const REFINE_NODES = { refine151: 152, refine159: 160, refine182: 183, refine197: 197, refine198: 198, sR126: 126, sR127: 127, sR156: 156, sR157: 157 };
-['sT2', 'sT3', 'sT9', 'sT12', 'sT2L', 'sT3L', 'sT9L', 'sT12L', 'sRankM', 'rank'].forEach(id => document.getElementById(id).addEventListener('input', () => singPenalties()));
-document.getElementById('sRankM').addEventListener('change', () => singPenalties());
-setTimeout(() => singPenalties(), 0);
+const REFINE_NODES = { refine151: 152, refine159: 160, refine182: 183, refine197: 197, refine198: 198 };
 document.getElementById('refineMax').addEventListener('input', () => applyRefine());
-const REFINE_TEXT = [[126, 'removes the 1e50 Singularity penalty'], [127, 'removes the 1.4e154 penalty'], [128, 'level 10: removes the 1e10 penalty'],
-  [152, '\u22121 to Tier / Tetr / Pent requirements'], [156, '1e5000 penalty \u00f72 \u2192 \u00f71.91'], [157, '1e10000 penalty \u00f750 \u2192 \u00f741.8'],
+const REFINE_TEXT = [
+  [152, '\u22121 to Tier / Tetr / Pent requirements'],
   [160, 'Tier requirement \u00f7 its effect'], [183, '\u22121 to every requirement'], [197, 'A14 efficiency \u00d71.25'], [198, 'A16 efficiency \u00d71.25']];
 function applyRefine() {
   const v = Math.max(0, Math.floor(+document.getElementById('refineMax').value || 0));
-  document.getElementById('sR128').value = v >= 128 ? 10 : 0;
   document.getElementById('r159Box').classList.toggle('hide', v < 160);
   const got = REFINE_TEXT.filter(([n]) => v >= n);
   document.getElementById('refOut').innerHTML = got.length
     ? 'Unlocked:<br>' + got.map(([n, t]) => '<b>' + n + '</b> ' + t).join('<br>')
-    : 'No Refine node that matters here is unlocked yet (the first is 126).';
+    : 'No Refine node that matters here is unlocked yet (the first is 152).';
   for (const [id, n] of Object.entries(REFINE_NODES)) {
     const c = document.getElementById(id);
     if (c.checked === (v >= n)) continue;
@@ -1062,222 +984,8 @@ function applyRefine() {
     c.dispatchEvent(new Event('input'));
     c.dispatchEvent(new Event('change'));
   }
-  singPenalties();
 }
-// Rank milestones (ParticlesData.rankMilestones): 5 at Rank 11, 8 at Rank 17, 11 at Rank 30
-function applyRankMilestones() {
-  const rank = Math.max(0, Math.floor(+document.getElementById('rank').value || 0));
-  const set = (id, on) => { const c = document.getElementById(id); if (c.checked !== on) { c.checked = on; c.dispatchEvent(new Event('change')); } };
-  set('sRankM', rank >= 17); set('sPentM', rank >= 30);
-  const ms = [[5, 11], [8, 17], [11, 30]];
-  document.getElementById('rankMsOut').innerHTML = 'Rank milestones: ' + ms.map(([m, r]) => rank >= r ? '<b>' + m + '</b> \u2713' : m + ' (Rank ' + r + ')').join(', ');
-  singPenalties();
-}
-document.getElementById('rank').addEventListener('input', applyRankMilestones);
-setTimeout(() => { applyRefine(); applyRankMilestones(); }, 0);
-
-// ---------- Singularity: atoms on a log scale (SingularityController.AddAtomPenalties / GainAtoms) ----------
-// Singularity tree node effect (SingularityTreeNode.Update), from the node's ascension and level.
-const singTreeLvl = id => Math.min(10, Math.max(0, Math.floor(+document.getElementById(id + 'L').value || 0)));
-function singTreeEffect(type, asc, lvl) {
-  const a = asc >= 150 ? 150 * Math.pow(asc / 150, 0.365561) : asc;
-  const rank = Math.max(0, Math.floor(+document.getElementById('rank').value || 0));
-  const ms = document.getElementById('sRankM').checked;
-  let c, d, pw;
-  if (type === 12) { c = 0.01; d = 0.001; pw = 0.6; }
-  else if (type === 9) { const k = ms ? 1 + 0.05 * rank : 1; c = 0.2 * k; d = 0.02 * k; pw = 0.65; }
-  else { const k = ms ? 1 + 0.1 * rank : 1; c = 0.1 * k; d = 0.01 * k; pw = type === 2 ? 0.6 : 0.7; }
-  let e = 1 + c * Math.pow(a, pw) + d * lvl / (1 + a);
-  if (type !== 12) {
-    const raw = document.getElementById('sT12').value;
-    const t12 = raw === '' ? 1 : singTreeEffect(12, +raw, singTreeLvl('sT12'));
-    if (t12 > 1) e *= t12;
-  }
-  return e;
-}
-function singPenalties(o) {
-  const raw = id => o && o[id] !== undefined ? String(o[id]) : document.getElementById(id).value;
-  const num = (id, d) => { const v = +raw(id); return raw(id) === '' || !isFinite(v) ? d : v; };
-  const pos = (v, f, d) => v > 1 ? f(v) : d;    // the game only applies these reductions when the effect is above 1
-  const l128 = Math.min(10, Math.max(0, Math.floor(num('sR128', 0))));
-  const list = [];
-  const add = (exp, d, name) => list.push({ exp, d, name });
-  if (l128 < 10) add(10, 2 / (1 + 10 * l128 / 100), '1e10');
-  if (!document.getElementById('sR126').checked) add(50, 1.2, '1e50');
-  if (!document.getElementById('sR127').checked) add(Math.log10(1.4) + 154, 1.18, '1.4e154');
-  if (!document.getElementById('sPentM').checked) add(Math.log10(1.6) + 256, 1.4, '1.6e256');
-  const tree = (id, type) => raw(id) === '' ? 1 : singTreeEffect(type, +raw(id), singTreeLvl(id));
-  const e2 = tree('sT2', 2), e3 = tree('sT3', 3), e9 = tree('sT9', 9);
-  const box = document.getElementById('sTreeOut');
-  if (box && !o) box.innerHTML = 'Tree effects: 3.1 \u00d7' + fmt(e2, 2) + ', 3.2 \u00d7' + fmt(e3, 2) + ', 6.2 \u00d7' + fmt(e9, 2) +
-    (raw('sT12') !== '' ? ' (node 8 \u00d7' + fmt(singTreeEffect(12, +raw('sT12'), singTreeLvl('sT12')), 3) + ' included)' : '');
-  add(Math.log10(1.8) + 308, pos(e2, e => 1 + 7 / e, 8), '1.8e308');
-  add(500, pos(e3, e => 1 + 19 / e, 20), '1e500');
-  add(1000, pos(e9, e => 1 + 29 / e, 30), '1e1000');
-  add(2000, 2, '1e2000');
-  add(3000, 1.5, '1e3000');
-  add(5000, document.getElementById('sR156').checked ? 1 + 1 / 1.1 : 2, '1e5000');
-  let d157 = document.getElementById('sR157').checked ? 1 + 49 / 1.2 : 50;
-  d157 = pos(num('sBlue', 1), b => 1 + (d157 - 1) / b, d157);
-  add(10000, d157, '1e10000');
-  const a2 = raw('sA2') !== '' ? num('sA2', 1) : (treeE ? treeE[16] : 1);
-  add(25000, pos(a2, e => 1 + 9 / e, 10), '1e25000');
-  [[50000, 5], [1e5, 10], [2e5, 20], [5e5, 50], [1e6, 100], [1e9, 1000], [1e10, 1e4], [1e11, 1e5], [1e12, 1e6], [1e15, 1e100]]
-    .forEach(([e, d]) => add(e, d, expName(e)));
-  return list.sort((a, b) => a.exp - b.exp);
-}
-const ex2 = x => x.toLocaleString(undefined, { maximumFractionDigits: 2 });
-const expName = e => '1e' + (e >= 1e6 ? '1e' + Math.round(Math.log10(e)) : Math.round(e * 100) / 100);
-// ---------- relic #69 (atoms gain power) ----------
-// Relic.GetCost: level m -> m+1 costs 10^((1.4e15 + 1e13 m) x soft caps) gold (costData[68])
-function relicCapPow(L) {
-  let k = 1;
-  if (L > 100) k *= 1 + (L - 100) / 100;
-  if (L > 250) k *= 1 + (L - 250) / 25;
-  if (L > 400) k *= 1 + (L - 400) / 8;
-  if (L > 500) k *= 1 + (L - 500) / 100;
-  if (L > 1000) k *= Math.pow(1 + (L - 1000) / 100, 2);
-  if (L > 4000) k *= Math.pow(1 + (L - 4000) / 50, 3);
-  if (L > 10000) k *= Math.pow(1 + (L - 10000) / 10, 4);
-  return k;
-}
-const relicCostLog = m => (1.4e15 + 1e13 * m) * relicCapPow(m);
-const relicSacMult = sac => Math.max(1, 1 + (sac - 250) / 500);
-function relicInfo() {
-  const gRaw = document.getElementById('sGold').value.trim().replace(/^e/i, '').replace(/,/g, '');
-  const gold = gRaw === '' ? NaN : Number(gRaw);
-  const k = Math.max(0, +document.getElementById('sRelK').value || 0);
-  if (!isFinite(gold) || gold < relicCostLog(0)) return { used: 1, text: isFinite(gold) ? 'Not enough gold for level 1, so no relic power.' : 'Enter your gold to include the relic.' };
-  let lo = 0, hi = 1;   // levels bought: largest n with cost(n - 1) <= gold
-  while (relicCostLog(hi) <= gold && hi < 1e7) hi *= 2;
-  while (hi - lo > 1) { const mid = Math.floor((lo + hi) / 2); if (relicCostLog(mid) <= gold) lo = mid; else hi = mid; }
-  const n = lo + 1;
-  const used = 1 + 0.005 * n * k * relicSacMult(n);
-  return { used, n, text: 'Your gold buys relic level <b>' + fmt(n, 0) + '</b> (sacrificed at the same level, bonus \u00d7' + fmt(relicSacMult(n), 3) + '): atoms gain <b>^' + fmt(used, 2) +
-    '</b>. Next level costs e' + relicCostLog(n).toExponential(3).replace('e+', 'e') + ' gold.' };
-}
-function showRelic() { document.getElementById('sRelOut').innerHTML = relicInfo().text; }
-['sGold', 'sRelK'].forEach(id => {
-  document.getElementById(id).addEventListener('input', showRelic);
-  document.getElementById(id).addEventListener('change', showRelic);
-});
-setTimeout(showRelic, 0);
-function fmtTime(sec) {
-  if (!isFinite(sec)) return 'never';
-  if (sec < 1) return '< 1 s';
-  if (sec >= 31536000 * 1000) return fmt(sec / 31536000, 0) + ' y';
-  const u = [['y', 31536000], ['d', 86400], ['h', 3600], ['m', 60], ['s', 1]];
-  const out = [];
-  for (const [n, v] of u) if (sec >= v || out.length) { out.push(Math.floor(sec / v) + n); sec %= v; if (out.length === 3) break; }
-  return out.join(' ');
-}
-// Atoms (exponent) needed for the next singularity when you have n (SingularityController.UpdateStats)
-function singTarget(n) {
-  if (n < 10) return Math.log10(1.8) + 308;
-  if (n < 20) return 120 + 20 * n;
-  if (n < 25) return 520 + 16 * (n - 20);
-  if (n < 50) return 600 + 16 * (n - 25);
-  if (n < 70) return 1000 + 10 * (n - 50);
-  if (n < 100) return 1200 + n * (n - 70);
-  return 4200 * Math.pow(1.1, n - 100);
-}
-// Seconds to go from exponent a0 to tgt. div(lo) = total penalty divisor that applies from exponent lo.
-function singRun(a0, tgt, baseLog, speed, pens, counted) {
-  const cuts = [a0, ...pens.map(p => p.exp).filter(e => e > a0 + 1e-4 && e < tgt - 1e-4), tgt];
-  let t = 0;
-  const segs = [];
-  for (let i = 0; i + 1 < cuts.length; i++) {
-    const lo = cuts[i], hi = cuts[i + 1];
-    if (hi <= lo) continue;
-    const div = pens.filter(p => p.exp <= lo + 1e-4 && counted(p)).reduce((x, p) => x * p.d, 1);
-    const rate = baseLog * speed / div;
-    const dt = (hi - lo) / rate;
-    t += dt;
-    segs.push({ lo, hi, div, rate, dt });
-  }
-  return { t, segs };
-}
-document.getElementById('sGo').addEventListener('click', () => {
-  const mode = document.getElementById('sMode').value;
-  const a0 = Math.max(0, +document.getElementById('sAtoms').value || 0);
-  const n0 = Math.max(0, Math.floor(+document.getElementById('sSings').value || 0));
-  const nTo = Math.max(0, Math.floor(+document.getElementById('sSingsTo').value || 0));
-  const tgtIn = document.getElementById('sTarget').value;
-  const tgt = tgtIn !== '' ? Math.max(0, +tgtIn) : singTarget(n0);
-  const mult = Number(document.getElementById('sMult').value) || 0;
-  const flux = Math.min(60, Math.max(1, +document.getElementById('sFlux').value || 1));
-  const speed = (+document.getElementById('sSpeed').value || 0) * (+document.getElementById('sShop').value || 0) * flux;
-  const out = document.getElementById('sOut');
-  reveal('sCard');
-  if (!(speed > 0) || !(mult > 1)) { out.innerHTML = '<p class="note short">Enter a Sing mult above 1 and a speed above 0.</p>'; return; }
-  if (mode === 'sings' && nTo <= n0) { out.innerHTML = '<p class="note short">Set a target singularity count above ' + n0 + '.</p>'; return; }
-  const pens = singPenalties();
-  const planA2 = document.getElementById('sA2p').value, planBlue = document.getElementById('sBluep').value;
-  const planned = planA2 !== '' || planBlue !== '';
-  const pensP = planned ? singPenalties({ sA2: planA2 !== '' ? planA2 : undefined, sBlue: planBlue !== '' ? planBlue : undefined }) : pens;
-  let tNow = 0, tPlan = 0;
-  const S = x => '<span style="font-size:20px;font-weight:600">' + x + '</span>';
-  const name = e => Math.abs(e - 308.2553) < 1e-3 ? '1.8e308' : 'e' + ex2(e);
-  // Atoms gain before penalties (SingularityController.UpdateAtomsGain): (Sing mult^1.02)^AtomsGainPow, AtomsGainPow = 1 + 0.005 x singularities
-  const gainPow = n => 1 + 0.005 * n;
-  const relic = relicInfo().used;
-  const gainLog = n => 1.02 * Math.log10(mult) * gainPow(n) * relic;
-  const fullLog = gainLog(n0);
-  const divNow = pens.filter(p => p.exp <= a0 + 1e-4).reduce((x, p) => x * p.d, 1);
-  const gainNow = '\u00d7' + Math.pow(10, fullLog / divNow).toFixed(6) + '/s';
-  const all = () => true;
-  let h = '', note = '';
-  if (mode === 'now') {
-    const rNow = singRun(a0, tgt, fullLog, speed, pens, all);
-    const r = planned ? singRun(a0, tgt, fullLog, speed, pensP, all) : rNow;
-    tNow = rNow.t; tPlan = r.t;
-    const done = tgt <= a0;
-    h = '<div class="stats" style="margin-top:8px"><div class="stat"><small>Atoms needed</small><span class="big">' + name(tgt) + '</span></div>' +
-      '<div class="stat"><small>Time to reach it</small>' + S(done ? 'already there' : fmtTime(r.t)) + '</div>' +
-      '<div class="stat"><small>Progress (log scale)</small>' + S(fmt(Math.min(100, 100 * a0 / (tgt || 1)), 1) + '%') + '</div>' +
-      '<div class="stat"><small>Atoms gain now</small>' + S(gainNow) + '</div></div>' +
-      (done ? '' : segTable(r.segs, fullLog, 'Penalties'));
-    note = 'Atoms gain now (relic ^' + fmt(relic, 2) + ') should match the number under your atoms in game; if it does not, check Sing mult, gold and the penalty reductions.';
-  } else if (mode === 'zero') {
-    const r = singRun(0, tgt, fullLog, speed, pensP, all);
-    tNow = singRun(0, tgt, fullLog, speed, pens, all).t; tPlan = r.t;
-    h = '<div class="stats" style="margin-top:8px"><div class="stat"><small>Atoms needed</small><span class="big">' + name(tgt) + '</span></div>' +
-      '<div class="stat"><small>One run from 0 atoms</small>' + S(fmtTime(r.t)) + '</div>' +
-      '<div class="stat"><small>Gain with no penalties</small>' + S('\u00d710^' + fmt(fullLog, 4) + '/s') + '</div>' +
-      '<div class="stat"><small>Atoms gain power</small>' + S(fmt(gainPow(n0), 3)) + '</div>' +
-      '<div class="stat"><small>Speed</small>' + S('\u00d7' + fmt(speed, 2)) + '</div></div>' + segTable(r.segs, fullLog, 'Penalties');
-  } else {
-    let total = 0, rows = '';
-    for (let n = n0; n < nTo; n++) {
-      const T = singTarget(n), r = singRun(0, T, gainLog(n), speed, pensP, all);
-      total += r.t;
-      tNow += singRun(0, T, gainLog(n), speed, pens, all).t;
-      if (nTo - n0 <= 60 || n < n0 + 30 || n >= nTo - 30)
-        rows += '<tr><td>' + n + ' \u2192 ' + (n + 1) + '</td><td>' + name(T) + '</td><td>' + fmtTime(r.t) + '</td><td>' + fmtTime(total) + '</td></tr>';
-      else if (n === n0 + 30) rows += '<tr><td colspan="4" class="hint">\u2026</td></tr>';
-    }
-    h = '<div class="stats" style="margin-top:8px"><div class="stat"><small>Singularities</small><span class="big">' + n0 + ' \u2192 ' + nTo + '</span></div>' +
-      '<div class="stat"><small>Total time</small>' + S(fmtTime(total)) + '</div>' +
-      '<div class="stat"><small>Last run needs</small>' + S(name(singTarget(nTo - 1))) + '</div>' +
-      '<div class="stat"><small>Speed</small>' + S('\u00d7' + fmt(speed, 2)) + '</div></div>' +
-      '<div class="scroll"><table><thead><tr><th>Singularity</th><th>Atoms needed</th><th>Run from 0 atoms</th><th>Total</th></tr></thead><tbody>' + rows + '</tbody></table></div>';
-    tPlan = total;
-    note = 'Each Singularize resets atoms to 1 and adds 1 singularity only when atoms reached the target. Atoms gain power rises by 0.005 with each singularity; Sing mult also grows with every Singularize, which this keeps fixed, so real times get shorter than shown.';
-  }
-  note = 'Gain = Sing mult^1.02, raised to 1 + 0.005 \u00d7 singularities (' + fmt(gainPow(n0), 3) + ' now) and to the relic power, then to 1 / divisor for every penalty you are past. ' + note;
-  if (planned) {
-    const what = [planA2 !== '' ? 'A2 \u00d7' + fmt(+planA2, 3) : '', planBlue !== '' ? 'Blue spark \u00d7' + fmt(+planBlue, 3) : ''].filter(Boolean).join(' and ');
-    h = '<p class="ok" style="margin-top:8px">With ' + what + ': ' + fmtTime(tPlan) + ' instead of ' + fmtTime(tNow) +
-      (tPlan > 0 ? ' (' + fmt(tNow / tPlan, 2) + '\u00d7 faster)' : '') + '</p>' + h;
-    note = (note ? note + ' ' : '') + 'The what-if swaps your current A2 and Blue spark (boxes above, A2 from My tree if empty) for the planned ones.';
-  }
-  out.innerHTML = h + '<p class="note">' + note + ' Atoms grow by gain^(seconds \u00d7 speed); speed = Local Speed base \u00d7 shop multiplier \u00d7 Time Flux' + (flux > 1 ? ' (\u00d7' + fmt(flux, 2) + ')' : '') + '.</p>';
-});
-function segTable(segs, baseLog, head) {
-  return '<div class="scroll"><table><thead><tr><th>Atoms (exponent)</th><th>' + head + '</th><th>Gain per second</th><th>Exponent / s with speed</th><th>Time</th></tr></thead><tbody>' +
-    segs.map(g => '<tr><td>e' + ex2(g.lo) + ' \u2192 e' + ex2(g.hi) + '</td><td>\u00f7' + fmt(g.div, 3) + '</td><td>\u00d710^' + fmt(baseLog / g.div, 6) + '</td><td>' + fmt(g.rate, 5) + '</td><td>' + fmtTime(g.dt) + '</td></tr>').join('') +
-    '</tbody></table></div>';
-}
+setTimeout(() => applyRefine(), 0);
 
 // ---------- bonuses summary ----------
 function showMults() {
@@ -1416,7 +1124,7 @@ showRarity();
 // ---------- save inputs in this browser, export / import, update results as you type ----------
 const STATE_KEY = 'etpState';
 const LEFT = () => document.querySelector('.cols > .col');
-const RUN_BUTTONS = ['go', 'plan', 'mGo', 'luckGo', 'rateGo', 'sGo'];
+const RUN_BUTTONS = ['go', 'plan', 'mGo', 'luckGo', 'rateGo'];
 let lastRun = null, restoring = false;
 const fields = () => [...LEFT().querySelectorAll('input[id], select[id]')].filter(el => el.type !== 'file');
 function collectState() {
@@ -1521,7 +1229,6 @@ function restoreSaved() {
 
 document.getElementById('go').addEventListener('click', run);
 revealScroll = false;
-
 revealScroll = true;
 restoreSaved();
 </script>
