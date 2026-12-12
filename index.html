@@ -96,6 +96,11 @@
   .tree input { padding:5px 6px; }
   .aeff { display:block; font-size:11px; color:var(--accent); margin-top:2px; min-height:14px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   .give { font-size:13px; margin-top:4px; }
+  .shotDrop { border:1px dashed var(--line); border-radius:8px; padding:10px; margin:10px 0; }
+  .shotDrop.over { border-color:var(--accent); }
+  .shotDrop .hint { margin-left:8px; }
+  #shotOut { margin:6px 0 0; }
+  #shotOut .ghost { padding:2px 10px; margin-left:4px; }
   .give b { color:var(--good); }
   .ok { color:var(--good); font-weight:600; }
   .short { color:#d9534f; font-weight:600; }
@@ -163,6 +168,12 @@
         <div class="tab" id="tTree">
           <h2>My tree (current levels)</h2>
           <p class="vtype">Type each node's level as a whole number, e.g. 712. 0 = not bought.</p>
+          <div id="shotDrop" class="shotDrop">
+            <button type="button" class="ghost" id="shotBtn">Import from screenshots</button>
+            <input id="shotFile" type="file" accept="image/*" multiple hidden>
+            <span class="hint small">or paste (Ctrl+V) or drop screenshots of the in-game Tree Stats table. Scroll it and take several to cover every node; only the nodes it reads are changed.</span>
+            <div id="shotOut" class="hint small"></div>
+          </div>
           <div id="treeGrid"></div>
           <div class="grid" style="margin-top:12px">
             <div>
@@ -771,6 +782,199 @@ function showTreeEffects() {
   document.getElementById(id).addEventListener('change', showTreeEffects);
 });
 document.getElementById('treeGrid').addEventListener('input', showTreeTotal);
+// ---------- import tree levels from Tree Stats screenshots (offline reader for the game's font) ----------
+// Glyph templates: 8x12 area-averaged brightness (0-9 per cell) + width/height, learned from in-game screenshots.
+const SHOT_TPL = {"A": ["001661000028820000599400017996100287882004945930169449612898897248888883683114957710018774000056", 0.821], "1": ["001167750124998724689987789999875665898701106887000068870000688700006887000068870000688700004675", 0.391], "2": ["036874103798883059625961782039614511794000169710015982000498300038940000797222217987887637888887", 0.729], "0": ["015875201599996138855883595004957920028778100187881001877820028759400496388437831598896101588620", 0.723], "3": ["257874106987884087324871210017820014696100389961001358841100049755100187794225963887788313788630", 0.709], "4": ["000275000015970000289700006997000399970027958710597388217998998647889986011287210000870000006600", 0.758], "5": ["268888843888777449622221595210005998741069889951242138840000049600000397653237957987897226888620", 0.707], "6": ["025886311698897348832672794000108855541099999862998557958950039779400287388436951599898301478630", 0.696], "7": ["788888866777899812223797000038840000696100028830001596100027830001596100027930000487100004740000", 0.635], "8": ["025786312798788359722596683002876952259648878983389889836962259788200178785225984898898413687630", 0.676], "9": ["137887523897789669621487782002877830038759744697168999970135579700000486000004860000048500000374", 0.658], "B": ["688874108988994087224871860006828832387189888971898888948722248786000078872225868977898358887620", 0.81], "C": ["014787311598788338731387782000369500000194000000930000009500002477100059496212871797788402688841", 0.84], "D": ["688885109977896197223694960001979600006996000059960000699600007896000396972248839977884078886400", 0.8], "E": ["024665313898889679843353796000005873210027976410588553109841110098300001997423555898889802466631", 0.692]};
+const SHOT_GW = 8, SHOT_GH = 12, SHOT_DIG = '0123456789', SHOT_LET = 'ABCDE';
+function shotArea(g, w, h) {
+  const out = new Float32Array(SHOT_GW * SHOT_GH);
+  for (let i = 0; i < SHOT_GH; i++) {
+    const y0 = i * h / SHOT_GH, y1 = (i + 1) * h / SHOT_GH;
+    for (let j = 0; j < SHOT_GW; j++) {
+      const x0 = j * w / SHOT_GW, x1 = (j + 1) * w / SHOT_GW;
+      let s = 0;
+      for (let y = Math.floor(y0); y < Math.min(h, Math.ceil(y1)); y++) {
+        const wy = Math.min(y + 1, y1) - Math.max(y, y0);
+        for (let x = Math.floor(x0); x < Math.min(w, Math.ceil(x1)); x++) s += wy * (Math.min(x + 1, x1) - Math.max(x, x0)) * g[y * w + x];
+      }
+      out[i * SHOT_GW + j] = s / ((y1 - y0) * (x1 - x0));
+    }
+  }
+  return out;
+}
+const SHOT_T = Object.fromEntries(Object.entries(SHOT_TPL).map(([k, [s, a]]) => [k, { v: [...s].map(c => +c / 9), a }]));
+function shotClassify(c, mx, W, alphabet) {
+  const w = c.x1 - c.x0, h = c.y1 - c.y0, g = new Float32Array(w * h);
+  let top = 0;
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) top = Math.max(top, mx[(c.y0 + y) * W + c.x0 + x]);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) g[y * w + x] = Math.min(1, Math.max(0, (mx[(c.y0 + y) * W + c.x0 + x] - 60) / (top - 60)));
+  const v = shotArea(g, w, h), asp = w / h;
+  let best = null, bd = Infinity;
+  for (const k of alphabet) {
+    const t = SHOT_T[k]; let d = 0;
+    for (let i = 0; i < v.length; i++) d += Math.abs(v[i] - t.v[i]);
+    d = d / v.length + 0.5 * Math.abs(asp - t.a);
+    if (d < bd) { bd = d; best = k; }
+  }
+  return { ch: best, d: bd };
+}
+// Tree Stats name colours: A blue, B green, C magenta, D orange-red, epsilon yellow
+const SHOT_RING = { A: [102, 186, 216], B: [103, 216, 124], C: [213, 102, 214], D: [223, 108, 95], '\u03b5': [211, 198, 87] };
+function shotRing(word) {
+  const n = word.length, c = [0, 1, 2].map(i => word.reduce((s, w) => s + w.rgb[i], 0) / n);
+  const top = Math.max(...c), u = c.map(x => x / top);   // compare hue, not brightness
+  let best = null, bd = Infinity;
+  for (const [k, ref] of Object.entries(SHOT_RING)) {
+    const rt = Math.max(...ref), d = ref.reduce((s, x, i) => s + Math.abs(x / rt - u[i]), 0);
+    if (d < bd) { bd = d; best = k; }
+  }
+  return bd < 0.5 ? best : null;
+}
+// Returns { rows: [{ name, level }], skipped: [text] } for one image.
+function readTreeShot(img) {
+  const W = img.naturalWidth || img.width, H = img.naturalHeight || img.height;
+  const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+  const cx = cv.getContext('2d', { willReadFrequently: true }); cx.drawImage(img, 0, 0);
+  const px = cx.getImageData(0, 0, W, H).data;
+  const mx = new Uint8Array(W * H);
+  for (let i = 0, p = 0; i < W * H; i++, p += 4) mx[i] = Math.max(px[p], px[p + 1], px[p + 2]);
+  // connected components of bright pixels (8-neighbour)
+  const lab = new Int32Array(W * H), stack = new Int32Array(W * H), comps = [];
+  for (let s = 0; s < W * H; s++) {
+    if (mx[s] < 150 || lab[s]) continue;
+    const id = comps.length + 1; let sp = 0; stack[sp++] = s; lab[s] = id;
+    let x0 = W, x1 = 0, y0 = H, y1 = 0, n = 0, r = 0, g = 0, b = 0;
+    while (sp) {
+      const q = stack[--sp], x = q % W, y = (q - x) / W;
+      if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y;
+      n++; r += px[q * 4]; g += px[q * 4 + 1]; b += px[q * 4 + 2];
+      for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+        const xx = x + dx, yy = y + dy;
+        if (xx < 0 || yy < 0 || xx >= W || yy >= H) continue;
+        const k = yy * W + xx;
+        if (!lab[k] && mx[k] >= 150) { lab[k] = id; stack[sp++] = k; }
+      }
+    }
+    comps.push({ x0, x1: x1 + 1, y0, y1: y1 + 1, h: y1 + 1 - y0, w: x1 + 1 - x0, rgb: [r / n, g / n, b / n], sat: (Math.max(r, g, b) - Math.min(r, g, b)) / n });
+  }
+  // text lines from letter-sized pieces (commas and dots are too small and drop out)
+  // tallest first, so each line starts from a full-height letter; a piece joins a line when they overlap by 60% of the taller
+  const big = comps.filter(c => c.h >= 8 && c.h <= 120 && c.w <= 2 * c.h).sort((a, b) => b.h - a.h);
+  const lines = [];
+  for (const c of big) {
+    const l = lines.find(l => Math.min(l.y1, c.y1) - Math.max(l.y0, c.y0) >= 0.6 * Math.max(c.h, l.y1 - l.y0));
+    if (l) l.c.push(c);
+    else lines.push({ y0: c.y0, y1: c.y1, c: [c] });
+  }
+  for (const l of lines) l.cy = (l.y0 + l.y1) / 2;
+  const found = [];
+  for (const l of lines) {
+    l.c.sort((a, b) => a.x0 - b.x0);
+    const hs = l.c.map(c => c.h).sort((a, b) => a - b); l.h = hs[hs.length >> 1];
+    const words = []; let cur = [l.c[0]];
+    for (const c of l.c.slice(1)) { if (c.x0 - cur[cur.length - 1].x1 > l.h) { words.push(cur); cur = [c]; } else cur.push(c); }
+    words.push(cur);
+    for (let i = 0; i + 1 < words.length; i++) {
+      const n = words[i], v = words[i + 1], gap = v[0].x0 - n[n.length - 1].x1;
+      const sat = n.reduce((s, c) => s + c.sat, 0) / n.length;   // node names are coloured; tree circle labels are grey
+      const vsat = v.reduce((s, c) => s + c.sat, 0) / v.length;   // levels are white
+      if (n.length <= 3 && v.length <= 12 && gap > 3 * l.h && gap < 14 * l.h && sat > 60 && vsat < 70) found.push({ n, v, l });
+    }
+  }
+  const out = { rows: [], skipped: [] };
+  if (!found.length) return out;
+  const medH = r => Math.max(...r.v.map(c => c.h));   // tallest digit: a cut-off row loses height on every digit
+  const named = [];
+  for (const r of found) {
+    const nm = r.n.map((c, i) => shotClassify(c, mx, W, i === 0 ? SHOT_LET : SHOT_DIG));
+    const name = nm.map(g => g.ch).join('').replace('E', '\u03b5');
+    const m = /^([ABCD])(\d{1,2})$|^\u03b5$/.exec(name), max = { A: 16, B: 8, C: 4, D: 2 };
+    // anything that is not clearly a node name is other text on the screen: drop it quietly
+    if (!m || (m[1] && !(+m[2] >= 1 && +m[2] <= max[m[1]])) || Math.max(...nm.map(g => g.d)) > 0.25) continue;
+    // each ring has its own name colour in Tree Stats: the letter must match it
+    if (shotRing(r.n) !== (m[1] || '\u03b5')) continue;
+    named.push({ ...r, name });
+  }
+  if (!named.length) return out;
+  const hAll = named.map(medH).sort((a, b) => a - b), hMed = hAll[hAll.length >> 1];
+  for (const r of named) {
+    const name = r.name;
+    if (medH(r) <= hMed - 2 && medH(r) < 0.93 * hMed) { out.skipped.push(name + ': row cut off at the edge'); continue; }
+    // a dot inside the number (e.g. 1.2e6) would be dropped silently, so refuse numbers with one
+    const vx0 = r.v[0].x0, vx1 = r.v[r.v.length - 1].x1, base = Math.max(...r.v.map(c => c.y1));
+    const dot = comps.some(c => c.h < r.l.h * 0.4 && c.x0 > vx0 && c.x1 < vx1 && c.y1 <= base + 0.1 * r.l.h && c.y0 > r.l.cy);
+    if (dot) { out.skipped.push(name + ': row cut off at the edge (or a number with a dot)'); continue; }
+    const lv = r.v.map(c => shotClassify(c, mx, W, SHOT_DIG));
+    const level = lv.map(g => g.ch).join('');
+    if (Math.max(...lv.map(g => g.d)) > 0.25) { out.skipped.push(name + ': not sure about the number (read ' + level + ')'); continue; }
+    out.rows.push({ name, level: +level });
+  }
+  return out;
+}
+let shotUndo = null;
+async function importTreeShots(files) {
+  const msg = document.getElementById('shotOut');
+  const imgs = [...files].filter(f => f.type.startsWith('image/'));
+  if (!imgs.length) return;
+  msg.innerHTML = 'Reading ' + imgs.length + ' screenshot' + (imgs.length > 1 ? 's' : '') + '…';
+  const got = new Map(), skipped = [], conflicts = [];
+  for (const f of imgs) {
+    const url = URL.createObjectURL(f);
+    try {
+      const img = new Image(); img.src = url; await img.decode();
+      const r = readTreeShot(img);
+      for (const { name, level } of r.rows) {
+        if (got.has(name) && got.get(name) !== level) conflicts.push(name);
+        got.set(name, level);
+      }
+      skipped.push(...r.skipped);
+    } catch (e) { skipped.push('could not open ' + (f.name || 'the image')); }
+    finally { URL.revokeObjectURL(url); }
+  }
+  const skippedLeft = [...new Set(skipped)].filter(t => !got.has(t.split(':')[0]));
+  if (!got.size) {
+    msg.innerHTML = '<span class="short">No Tree Stats rows found.</span> Open Tree Stats in game and screenshot the table (node, level and effect columns visible).' +
+      (skippedLeft.length ? '<br>Skipped: ' + skippedLeft.join('; ') : '');
+    return;
+  }
+  const before = {}, changes = [];
+  for (let id = 0; id <= 30; id++) {
+    const name = label(id); if (!got.has(name)) continue;
+    const el = document.querySelector('#treeGrid input[data-id="' + id + '"]');
+    before[id] = el.value;
+    const old = Math.max(0, Math.floor(+el.value || 0)), lv = got.get(name);
+    if (old !== lv) changes.push('<b>' + name + '</b> ' + fmt(old, 0) + ' → ' + fmt(lv, 0));
+    el.value = lv;
+    el.dispatchEvent(new Event('input', { bubbles: true }));
+  }
+  shotUndo = before;
+  msg.innerHTML = 'Read <b>' + got.size + '</b> node' + (got.size > 1 ? 's' : '') + ' (others left as they were). ' +
+    (changes.length ? 'Changed: ' + changes.join(', ') + '. ' : 'Nothing changed. ') +
+    (changes.length ? '<button type="button" class="ghost" id="shotUndo">Undo</button>' : '') +
+    (conflicts.length ? '<br><span class="short">Different levels in different screenshots for ' + [...new Set(conflicts)].join(', ') + '; used the last one.</span>' : '') +
+    (skippedLeft.length ? '<br>Skipped (take another screenshot with these rows fully visible): ' + skippedLeft.join('; ') : '');
+  const u = document.getElementById('shotUndo');
+  if (u) u.addEventListener('click', () => {
+    for (const [id, v] of Object.entries(shotUndo || {})) {
+      const el = document.querySelector('#treeGrid input[data-id="' + id + '"]');
+      el.value = v; el.dispatchEvent(new Event('input', { bubbles: true }));
+    }
+    shotUndo = null; msg.innerHTML = 'Import undone.';
+  });
+}
+document.getElementById('shotBtn').addEventListener('click', () => document.getElementById('shotFile').click());
+document.getElementById('shotFile').addEventListener('change', e => { importTreeShots(e.target.files); e.target.value = ''; });
+document.addEventListener('paste', e => {
+  const files = [...(e.clipboardData ? e.clipboardData.files : [])].filter(f => f.type.startsWith('image/'));
+  if (!files.length) return;
+  e.preventDefault();
+  const tab = document.querySelector('#tabs [data-tab="tTree"]'); if (tab) tab.click();
+  importTreeShots(files);
+});
+const shotDrop = document.getElementById('shotDrop');
+shotDrop.addEventListener('dragover', e => { e.preventDefault(); shotDrop.classList.add('over'); });
+shotDrop.addEventListener('dragleave', () => shotDrop.classList.remove('over'));
+shotDrop.addEventListener('drop', e => { e.preventDefault(); shotDrop.classList.remove('over'); importTreeShots(e.dataTransfer.files); });
 document.getElementById('inHand').addEventListener('input', showTreeTotal);
 showTreeTotal();
 const treeLevel = id => Math.max(0, Math.floor(+document.querySelector('#treeGrid input[data-id="' + id + '"]').value || 0));
